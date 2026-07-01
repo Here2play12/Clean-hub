@@ -1,0 +1,63 @@
+
+        end
+    elseif kc == Keys.infJump then
+        local newState = not State.infJumpEnabled
+        State.infJumpEnabled = newState
+        if setInfJumpToggle then setInfJumpToggle(newState) end
+        if not newState then
+            local char = LP.Character
+            if char then
+                local root = char:FindFirstChild("HumanoidRootPart")
+                if root and root.Velocity.Y > 55 then
+                    root.Velocity = Vector3.new(root.Velocity.X, 0, root.Velocity.Z)
+                end
+            end
+        end
+    elseif kc == Keys.antiRagdoll then
+        local newState = not State.antiRagdollEnabled
+        State.antiRagdollEnabled = newState
+        if setAntiRagdollToggle then setAntiRagdollToggle(newState) end
+        if newState then startAntiRagdoll() else stopAntiRagdoll() end
+    elseif kc == Keys.lockUI then
+        State.uiLocked = not State.uiLocked
+        if setLockUIToggle then setLockUIToggle(State.uiLocked) end
+    elseif kc == Keys.guiHide and isKb then
+        State.guiVisible = not State.guiVisible
+        if State.guiVisible then
+            mainOuter.Visible = true
+            TweenService:Create(mainOuter, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { BackgroundTransparency = 0 }):Play()
+        else
+            local tween = TweenService:Create(mainOuter, TweenInfo.new(0.2), { BackgroundTransparency = 1 })
+            tween:Play()
+            tween.Completed:Connect(function() if not State.guiVisible then mainOuter.Visible = false end end)
+        end
+    end
+end)
+
+-- ============================================================
+-- TOGGLE MENU (botÃ³n Clean)
+-- ============================================================
+local function toggleMenu()
+    State.guiVisible = not State.guiVisible
+    if State.guiVisible then
+        mainOuter.Visible = true
+        TweenService:Create(mainOuter, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { BackgroundTransparency = 0 }):Play()
+    else
+        local tween = TweenService:Create(mainOuter, TweenInfo.new(0.2), { BackgroundTransparency = 1 })
+        tween:Play()
+        tween.Completed:Connect(function() if not State.guiVisible then mainOuter.Visible = false end end)
+    end
+end
+
+clickButton.MouseButton1Click:Connect(toggleMenu)
+
+-- ============================================================
+-- INICIALIZACIÃ“N
+-- ============================================================
+loadPresetsFile()
+rebuildPresetList()
+loadConfig()
+initializeScanner()
+applyWeatherEffect()
+task.delay(1, function() pcall(saveConfig) end)
+task.spawn(function() while true do task.wait(30); pcall(saveConfig) end end)
